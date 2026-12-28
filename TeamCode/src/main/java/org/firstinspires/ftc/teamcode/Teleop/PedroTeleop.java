@@ -40,7 +40,7 @@ public class PedroTeleop extends OpMode {
 
     static double integralSum = 0;
     public static double Kd = 0;
-    public static double Kf = 0.000425;
+    public static double Kf = 0.0002;
     public static double Ki = 0;
     public static double Kp = 0.004;
     public static double reference = 0;
@@ -53,8 +53,8 @@ public class PedroTeleop extends OpMode {
     private final double EXTENDER_UP = .5;
     private final double EXTENDER_DOWN = .65;
     private double extenderPos = EXTENDER_UP;
-    private final double RAMP_DOWN = .0;
-    private final double RAMP_UP = .7;
+    private final double RAMP_DOWN = .1;
+    private final double RAMP_UP = .8;
     private double rampPos = RAMP_UP;
 
     private double intakePower = 0;
@@ -143,9 +143,9 @@ public class PedroTeleop extends OpMode {
         //relocalize
 
         if (gamepad1.start && gamepad1.x){
-            //FIXME: Find correct Pose
-            Pose cornerPose = new Pose(10.5, 10.5, Math.toRadians(90));
+            Pose cornerPose = new Pose(6.5, 137, 4.7645);
             follower.setPose(cornerPose);
+
         }
 
         follower.update();
@@ -194,16 +194,25 @@ public class PedroTeleop extends OpMode {
                     :error*aimKp;
         }
 
-        ManualDrive.driveOrHold(follower, forward, lateral, turn);
+        follower.manual(forward, lateral, turn);
+//        ManualDrive.driveOrHold(follower, forward, lateral, turn);
 
         //INPUT
+
+        if (gamepad2.dpad_right){
+            reference += 1;
+        }
+
+        if (gamepad2.dpad_left){
+            reference -= 1;
+        }
 
         if (gamepad2.dpad_down){
             reference = 0;
         }
 
         if (gamepad2.dpad_up){
-            reference = 950;
+            reference = 980;
         }
 
         if (gamepad2.right_bumper){
@@ -277,7 +286,7 @@ public class PedroTeleop extends OpMode {
         RExtender.setPosition(extenderPos);
 
         RRamp.setPosition(rampPos);
-        LRamp.setPosition(rampPos);
+//        LRamp.setPosition(rampPos);
     }
 
     public static double PIDControl(double reference, double state){

@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.Teleop;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -18,12 +19,13 @@ public class PIDTuner extends LinearOpMode {
     private TelemetryManager panelsTelemetry;
     static double integralSum = 0;
     public static double Kd = 0;
-    public static double Kf = 0.000425;
+    public static double Kf = 0.0002;
     public static double Ki = 0;
     public static double Kp = 0.004;
     public static double reference = 1000;
     static ElapsedTime timer = new ElapsedTime();
     static double lastError = 0;
+    public static double intakePower = 0;
 
     private DcMotorEx LShooter;
     private DcMotorEx RShooter;
@@ -56,19 +58,12 @@ public class PIDTuner extends LinearOpMode {
             double velocity = LShooter.getVelocity();
             double power = PIDControl(reference, velocity);
 
-            if (gamepad1.right_bumper) {
-                BIntake.setPower(-1);
-                FIntake.setPower(-1);
-            }
-            if (gamepad1.left_bumper) {
-                BIntake.setPower(0);
-                FIntake.setPower(0);
-            }
-
             LShooter.setPower(power);
             RShooter.setPower(power);
             panelsTelemetry.addData("Reference", reference);
             panelsTelemetry.addData("Speed", velocity);
+            BIntake.setPower(intakePower);
+            FIntake.setPower(intakePower);
             panelsTelemetry.update(telemetry);
             telemetry.update();
 

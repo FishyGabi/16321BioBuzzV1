@@ -1,4 +1,5 @@
 package org.firstinspires.ftc.teamcode.Auto;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.pedropathing.api.PoseFactory;
@@ -7,6 +8,7 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.follower.Follower;
 
 @Autonomous
+@Disabled
 public class BlueAuto extends OpMode {
     private Follower follower;
     private final PoseFactory p = PoseFactory.degrees();

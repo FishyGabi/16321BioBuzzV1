@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.Auto;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.pedropathing.api.PoseFactory;
-import com.pedropathing.math.Pose;
 
 import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -15,14 +14,17 @@ import com.pedropathing.paths.Path;
 import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.api.Paths.line;
 import static com.pedropathing.api.Paths.path;
-import com.pedropathing.math.Pose;
+
 import com.pedropathing.paths.interpolator.Interpolator;
 
 import org.firstinspires.ftc.teamcode.OpModeStorage;
 
 
+// Shoot, Intake flower, shoot far side, intake flower, shoot farside, park
+
+
 @Autonomous
-public class VisualizerRedAuto extends OpMode {
+public class Auto extends OpMode {
     public Follower follower; // Pathing follower instance
     private final PoseFactory p = PoseFactory.degrees();
     private int pathState; // Current autonomous path state (state machine)
@@ -44,7 +46,7 @@ public class VisualizerRedAuto extends OpMode {
     //variables
     static double integralSum = 0;
     public static double Kd = 0;
-    public static double Kf = 0.000425;
+    public static double Kf = 0.0002;
     public static double Ki = 0;
     public static double Kp = 0.004;
     public static double reference = 0;
@@ -56,8 +58,8 @@ public class VisualizerRedAuto extends OpMode {
     private final double EXTENDER_UP = .5;
     private final double EXTENDER_DOWN = .65;
     private double extenderPos = EXTENDER_UP;
-    private final double RAMP_DOWN = .0;
-    private final double RAMP_UP = .7;
+    private final double RAMP_DOWN = .1;
+    private final double RAMP_UP = .8;
     private double rampPos = RAMP_UP;
 
     private double intakePower = 0;
@@ -65,7 +67,7 @@ public class VisualizerRedAuto extends OpMode {
     private final double TRIGGER_DEADZONE = .3;
 
     private boolean intakeRunning = false;
-    private final int SHOOT_TIME = 250;
+    private final int SHOOT_TIME = 1500;
 
     @Override
     public void init() {
@@ -136,6 +138,7 @@ public class VisualizerRedAuto extends OpMode {
 
     public static class Paths {
         private static final PoseFactory p = PoseFactory.degrees();
+        public Path Shoot;
         public Path FlowerPos1;
         public Path FlowerIntake1;
         public Path ShootPos1;
@@ -145,19 +148,25 @@ public class VisualizerRedAuto extends OpMode {
         public Path Park;
 
         public Paths(Follower follower) {
-            FlowerPos1 = line(
+
+            Shoot = line(
                     p.of(60.000, 8.500, 0.0),
+                    p.of(57.500, 8.500, 0.0)
+            ).linear(Math.toRadians(90), Math.toRadians(90));
+
+            FlowerPos1 = line(
+                    p.of(57.500, 8.500, 0.0),
                     p.of(24.530, 48.000, 0.0)
             ).linear(Math.toRadians(90), Math.toRadians(180));
 
             FlowerIntake1 = line(
                     p.of(24.530, 48.000, 0.0),
-                    p.of(18.000, 48.000, 0.0)
+                    p.of(15.150, 49.000, 0.0)
             ).linear(Math.toRadians(180), Math.toRadians(180));
 
             ShootPos1 = curve(
-                    p.of(18.000, 48.000, 0.0),
-                    p.of(18.000, 106.000, 0.0),
+                    p.of(15.150, 49.000, 0.0),
+                    p.of(15.150, 106.000, 0.0),
                     p.of(60.000, 107.000, 0.0),
                     p.of(60.000, 135.500, 0.0)
             ).linear(Math.toRadians(180), Math.toRadians(-90));
@@ -170,14 +179,14 @@ public class VisualizerRedAuto extends OpMode {
 
             FlowerIntake2 = line(
                     p.of(48.000, 120.000, 0.0),
-                    p.of(48.000, 130.000, 0.0)
+                    p.of(48.000, 126.750, 0.0)
             ).linear(Math.toRadians(90), Math.toRadians(90));
 
             ShootPos2 = curve(
-                    p.of(48.000, 130.000, 0.0),
+                    p.of(48.000, 126.750, 0.0),
                     p.of(56.652, 109.109, 0.0),
                     p.of(60.000, 135.500, 0.0)
-            ).heading(Interpolator.longLinear(Math.toRadians(90), Math.toRadians(-90)));
+            ).heading(Interpolator.longLinear(Math.toRadians(90), Math.toRadians(90)));
 
             Park = curve(
                     p.of(60.000, 135.500, 0.0),
@@ -197,17 +206,23 @@ public class VisualizerRedAuto extends OpMode {
     public int autonomousPathUpdate() {
         switch (pathState) {
             case 0:
-                reference = 950;
                 setPathState(1);
+                follower.follow(paths.Shoot);
+                reference = 900;
                 break;
             case 1:
-                if (pathTimer.milliseconds() > 1000) {
-                    blockerPos = BLOCKER_OPEN;
-                    intakePower = 1;
+                if (pathTimer.milliseconds() > 2000) {
                     setPathState(2);
                 }
                 break;
             case 2:
+                if (pathTimer.milliseconds() > 1000) {
+                    blockerPos = BLOCKER_OPEN;
+                    intakePower = 1;
+                    setPathState(3);
+                }
+                break;
+            case 3:
                 if (pathTimer.milliseconds() > SHOOT_TIME) {
                     blockerPos = BLOCKER_CLOSE;
                     reference = 0;
@@ -215,37 +230,37 @@ public class VisualizerRedAuto extends OpMode {
                     extenderPos = EXTENDER_DOWN;
                     rampPos = RAMP_DOWN;
 
-                    setPathState(3);
-                }
-                break;
-            case 3:
-                if(!follower.isBusy()) {
                     setPathState(4);
                 }
                 break;
             case 4:
-                follower.follow(paths.FlowerIntake1);
-                setPathState(5);
-                break;
-            case 5:
                 if(!follower.isBusy()) {
-                    setPathState(6);
+                    setPathState(5);
                 }
                 break;
+            case 5:
+                follower.follow(paths.FlowerIntake1);
+                setPathState(6);
+                break;
             case 6:
-                if (pathTimer.milliseconds() > 2000){
-                    intakePower = 0;
-                    reference = 950;
+                if(!follower.isBusy()) {
                     setPathState(7);
                 }
                 break;
             case 7:
-                follower.follow(paths.ShootPos1);
-                setPathState(8);
+                if (pathTimer.milliseconds() > 2000){
+                    intakePower = 0;
+                    reference = 950;
+                    setPathState(8);
+                }
                 break;
             case 8:
-                if(!follower.isBusy()) {
-                    setPathState(9);
+                follower.follow(paths.ShootPos1);
+                setPathState(9);
+                break;
+            case 9:
+                if(pathTimer.milliseconds() > 3000) {
+                    setPathState(10);
                     blockerPos=BLOCKER_OPEN;
                     intakePower = 1;
                 }
@@ -254,68 +269,74 @@ public class VisualizerRedAuto extends OpMode {
                 }
                 break;
 
-            case 9:
+            case 10:
                 if (pathTimer.milliseconds() > SHOOT_TIME){
                     intakePower = 0;
                     blockerPos = BLOCKER_CLOSE;
-                    setPathState(10);
+                    setPathState(11);
                 }
-                break;
-            case 10:
-                follower.follow(paths.FlowerPos2);
-                rampPos = RAMP_DOWN;
-                setPathState(11);
                 break;
             case 11:
-                if(!follower.isBusy()) {
-                    setPathState(12);
-                }
+                follower.follow(paths.FlowerPos2);
+                rampPos = RAMP_DOWN;
+                setPathState(12);
                 break;
             case 12:
-                follower.follow(paths.FlowerIntake2);
-                intakePower = 1;
-                setPathState(13);
-                break;
-            case 13:
                 if(!follower.isBusy()) {
-                    setPathState(14);
+                    setPathState(13);
                 }
                 break;
+            case 13:
+                follower.follow(paths.FlowerIntake2);
+                intakePower = 1;
+                setPathState(14);
+                break;
             case 14:
-                if(pathTimer.milliseconds() > 2000){
+                if(!follower.isBusy()) {
                     setPathState(15);
-                    intakePower = 0;
                 }
                 break;
             case 15:
-                follower.follow(paths.ShootPos2);
-                setPathState(16);
+                if(pathTimer.milliseconds() > 2000){
+                    setPathState(16);
+                    intakePower = 0;
+                }
                 break;
             case 16:
-                if(!follower.isBusy()) {
-                    setPathState(17);
+                follower.follow(paths.ShootPos2);
+                intakePower = 0;
+                extenderPos = EXTENDER_UP;
+                setPathState(17);
+                break;
+            case 17:
+                if(pathTimer.milliseconds() > 2000) {
+                    setPathState(18);
                     blockerPos = BLOCKER_OPEN;
                     intakePower = 1;
                     rampPos = RAMP_UP;
                 }
                 break;
-            case 17:
+            case 18:
+                if (pathTimer.milliseconds() > 50){
+                    rampPos = RAMP_UP;
+                }
                 if (pathTimer.milliseconds() > SHOOT_TIME){
                     intakePower = 0;
                     blockerPos = BLOCKER_CLOSE;
-                    setPathState(18);
+                    setPathState(19);
 
                 }
-            case 18:
-                follower.follow(paths.Park);
-                setPathState(19);
                 break;
             case 19:
-                if(!follower.isBusy()) {
-                    setPathState(20);
-                }
+                follower.follow(paths.Park);
+                setPathState(20);
                 break;
             case 20:
+                if(!follower.isBusy()) {
+                    setPathState(21);
+                }
+                break;
+            case 21:
                 requestOpModeStop();
                 pathState = -1;
                 break;

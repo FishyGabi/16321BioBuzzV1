@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.Teleop;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -9,7 +10,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 @Autonomous
-public class Auto extends LinearOpMode {
+public class Parkj extends LinearOpMode {
 
     private DcMotor FR;
     private DcMotor FL;
@@ -122,46 +123,12 @@ public class Auto extends LinearOpMode {
             double velocity = LShooter.getVelocity();
             double power = PIDControl(reference, velocity);
 
-            LShooter.setPower(power);
-            RShooter.setPower(power);
 
-            switch (state){
-                case 0:
-                    reference = 1550;
-                    if (velocity > 1500){
-                        state++;
-                        timer = 0;
-                    }
-                    break;
-                case 1:
-                    blockerPos = BLOCKER_OPEN;
-                    intakePower = 1;
-                    timer++;
-                    if (timer >100000){
-                        state++;
-                        timer = 0;
-                    }
-                    break;
-                case 2:
-                    intakePower = 0;
-                    FR.setPower(-1);
-                    FL.setPower(-1);
-                    BR.setPower(-1);
-                    BL.setPower(-1);
-                    timer++;
-                    if (timer > 10000){
-                        FR.setPower(0);
-                        FL.setPower(0);
-                        BR.setPower(0);
-                        BL.setPower(0);
-                        requestOpModeStop();
-                        state++;
-                    }
-                    break;
-            }
 
-            FIntake.setPower(-intakePower);
-            BIntake.setPower(-intakePower);
+            FL.setPower(1);
+            FR.setPower(1);
+            BL.setPower(1);
+            BR.setPower(1);
 
             //servos
             RBlocker.setPosition(blockerPos);
